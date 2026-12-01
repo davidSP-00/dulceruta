@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+﻿import { useState, useEffect, useCallback } from 'react';
 import { sb } from '../supabase.js';
 import { useApp } from '../context.jsx';
 import { money, ymd, startOf, endOf, hora, METODOS } from '../utils.js';
@@ -36,19 +36,19 @@ export default function Historial() {
       {!data && !err && <div className="empty">Cargando…</div>}
       {data && !data.length && <div className="empty">Sin ventas este día</div>}
       {data?.length > 0 && (
-        <table>
+        <table className="resp">
           <thead><tr><th>#</th><th>Hora</th><th>Detalle</th><th>Pago</th><th className="n">Total</th><th /></tr></thead>
           <tbody>
             {data.map(v => (
               <tr key={v.id} className={v.anulada ? 'void' : ''}>
-                <td>{v.id}</td><td>{hora(v.fecha)}</td>
-                <td>
+                <td data-label="Venta">#{v.id}</td><td data-label="Hora">{hora(v.fecha)}</td>
+                <td data-label="Detalle">
                   {v.venta_items.map(i => <div key={i.id}>{i.cantidad}× {i.producto} {i.tamano}{i.toppings.length ? ` (+${i.toppings.length} top.)` : ''}</div>)}
                   {v.nota && <small>📝 {v.nota}</small>}
                 </td>
-                <td><span className="tag">{METODOS[v.metodo_pago]}</span></td>
-                <td className="n">{money(v.total)}</td>
-                <td>{v.anulada ? <span className="tag bad">Anulada</span> : isAdmin && <button className="ghost" onClick={() => anular(v.id)}>Anular</button>}</td>
+                <td data-label="Pago"><span className="tag">{METODOS[v.metodo_pago]}</span></td>
+                <td className="n" data-label="Total"><b>{money(v.total)}</b></td>
+                <td data-label="">{v.anulada ? <span className="tag bad">Anulada</span> : isAdmin && <button className="ghost" onClick={() => anular(v.id)}>Anular</button>}</td>
               </tr>
             ))}
           </tbody>

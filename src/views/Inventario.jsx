@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { sb } from '../supabase.js';
 import { useApp } from '../context.jsx';
 import { FormModal } from '../components/Modal.jsx';
@@ -51,17 +51,17 @@ export default function Inventario() {
       <div className="section">
         <h2>Insumos</h2>
         <div className="toolbar"><button onClick={nuevo}>+ Nuevo insumo</button></div>
-        <table>
+        <table className="resp">
           <thead><tr><th>Insumo</th><th className="n">Stock</th><th className="n">Mínimo</th><th /></tr></thead>
           <tbody>
             {insumos.map(i => {
               const bajo = Number(i.stock) <= Number(i.stock_minimo);
               return (
                 <tr key={i.id} className={bajo ? 'low' : ''}>
-                  <td>{i.nombre} {bajo && <span className="tag bad">Stock bajo</span>}</td>
-                  <td className="n"><b>{Number(i.stock)}</b> {i.unidad}</td>
-                  <td className="n">{Number(i.stock_minimo)}</td>
-                  <td className="n">
+                  <td data-label="Insumo">{i.nombre} {bajo && <span className="tag bad">Stock bajo</span>}</td>
+                  <td className="n" data-label="Stock"><b>{Number(i.stock)}</b> {i.unidad}</td>
+                  <td className="n" data-label="Mínimo">{Number(i.stock_minimo)}</td>
+                  <td className="n" data-label="">
                     <button className="sec" onClick={() => ingreso(i)}>+ Ingreso</button>{' '}
                     <button className="ghost" onClick={() => editar(i)}>Editar</button>{' '}
                     <button className="ghost" onClick={() => borrar(i)}>🗑</button>
@@ -76,14 +76,14 @@ export default function Inventario() {
       <div className="section">
         <h2>Recetas (consumo por venta)</h2>
         <p style={{ color: 'var(--gris)', marginTop: '-.5rem' }}>Define cuánto insumo gasta cada producto; el stock baja solo al vender.</p>
-        <table>
+        <table className="resp">
           <thead><tr><th>Producto</th><th>Consume</th><th /></tr></thead>
           <tbody>
             {variantes.filter(v => v.activo).map(v => (
               <tr key={v.id}>
-                <td>{productos.find(p => p.id === v.producto_id)?.nombre} {v.tamano}</td>
-                <td>{recDe(v.id)}</td>
-                <td className="n"><button className="ghost" onClick={() => receta(v.id)}>Editar</button></td>
+                <td data-label="Producto">{productos.find(p => p.id === v.producto_id)?.nombre} {v.tamano}</td>
+                <td data-label="Consume">{recDe(v.id)}</td>
+                <td className="n" data-label=""><button className="ghost" onClick={() => receta(v.id)}>Editar</button></td>
               </tr>
             ))}
           </tbody>

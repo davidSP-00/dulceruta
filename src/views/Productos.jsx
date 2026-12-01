@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+﻿import { useState, useEffect } from 'react';
 import { sb } from '../supabase.js';
 import { useApp } from '../context.jsx';
 import { FormModal } from '../components/Modal.jsx';
@@ -53,19 +53,19 @@ export default function Productos() {
       <div className="section">
         <h2>Productos y precios</h2>
         <div className="toolbar"><button onClick={nuevoProducto}>+ Nuevo producto</button></div>
-        <table>
+        <table className="resp">
           <thead><tr><th>Producto</th><th>Tamaños y precios</th><th /></tr></thead>
           <tbody>
             {productos.map(p => (
               <tr key={p.id} className={p.activo ? '' : 'void'}>
-                <td>{p.nombre}<br /><span className="tag">{p.categoria}</span></td>
-                <td>
+                <td data-label="Producto">{p.nombre} <span className="tag">{p.categoria}</span></td>
+                <td data-label="Precios"><div className="filas">
                   {variantes.filter(v => v.producto_id === p.id).map(v => (
                     <button key={v.id} className={'sec ' + (v.activo ? '' : 'void')} style={{ margin: '.1rem' }} onClick={() => editarVariante(v)}>{v.tamano} · {money(v.precio)}</button>
                   ))}
                   <button className="ghost" onClick={() => nuevaVariante(p.id)}>+ tamaño</button>
-                </td>
-                <td className="n">
+                </div></td>
+                <td className="n" data-label="">
                   <button className="ghost" onClick={() => editarProducto(p)}>Editar</button>{' '}
                   <button className="ghost" onClick={() => run(sb.from('productos').update({ activo: !p.activo }).eq('id', p.id))}>{p.activo ? 'Ocultar' : 'Mostrar'}</button>
                 </td>
@@ -78,13 +78,13 @@ export default function Productos() {
       <div className="section">
         <h2>Toppings extra</h2>
         <div className="toolbar"><button onClick={nuevoTopping}>+ Nuevo topping</button></div>
-        <table>
+        <table className="resp">
           <thead><tr><th>Topping</th><th className="n">Precio</th><th /></tr></thead>
           <tbody>
             {toppings.map(t => (
               <tr key={t.id} className={t.activo ? '' : 'void'}>
-                <td>{t.nombre}</td><td className="n">{money(t.precio)}</td>
-                <td className="n">
+                <td data-label="Topping">{t.nombre}</td><td className="n" data-label="Precio">{money(t.precio)}</td>
+                <td className="n" data-label="">
                   <button className="ghost" onClick={() => editarTopping(t)}>Editar</button>{' '}
                   <button className="ghost" onClick={() => run(sb.from('toppings').update({ activo: !t.activo }).eq('id', t.id))}>{t.activo ? 'Ocultar' : 'Mostrar'}</button>
                 </td>
@@ -97,12 +97,12 @@ export default function Productos() {
       <div className="section">
         <h2>Usuarios</h2>
         <p style={{ color: 'var(--gris)', marginTop: '-.5rem' }}>Crea usuarios nuevos en Supabase → Authentication → Users → Add user. Aquí defines su rol.</p>
-        <table>
+        <table className="resp">
           <thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th></tr></thead>
           <tbody>
             {users.map(u => (
-              <tr key={u.id}><td>{u.nombre}</td><td>{u.email}</td>
-                <td><select style={{ width: 'auto' }} disabled={u.id === user.id} value={u.rol} onChange={e => cambiarRol(u, e.target.value)}>
+              <tr key={u.id}><td data-label="Nombre">{u.nombre}</td><td data-label="Correo">{u.email}</td>
+                <td data-label="Rol"><select style={{ width: 'auto' }} disabled={u.id === user.id} value={u.rol} onChange={e => cambiarRol(u, e.target.value)}>
                   <option value="vendedor">vendedor</option><option value="admin">admin</option></select></td></tr>
             ))}
           </tbody>

@@ -9,8 +9,8 @@ import Inventario from './views/Inventario.jsx';
 import Productos from './views/Productos.jsx';
 
 const TABS = [
-  ['vender', '🛒 Vender', false], ['historial', '🧾 Historial', false],
-  ['reportes', '📊 Reportes', true], ['inventario', '📦 Inventario', true], ['productos', '🍓 Productos', true],
+  ['vender', '🛒', 'Vender', false], ['historial', '🧾', 'Historial', false],
+  ['reportes', '📊', 'Reportes', true], ['inventario', '📦', 'Inventario', true], ['productos', '🍓', 'Productos', true],
 ];
 const VISTAS = { vender: Vender, historial: Historial, reportes: Reportes, inventario: Inventario, productos: Productos };
 const POS0 = { cart: [], cat: 'frapes', metodo: 'efectivo', descuento: '', recibido: '', nota: '' };
@@ -56,7 +56,7 @@ export default function App() {
 
   const ctx = useMemo(() => ({ ...cat, perfil, user: session?.user, isAdmin: perfil?.rol === 'admin', reload, toast }), [cat, perfil, session, reload, toast]);
 
-  if (session === undefined) return <div className="empty">Cargando…</div>;
+  if (session === undefined || (session && !perfil && !aviso)) return <div className="spin" />;
   if (!session || !perfil) return <><Login aviso={aviso} /><Toast t={toastState} /></>;
 
   const Vista = VISTAS[tab];
@@ -65,15 +65,17 @@ export default function App() {
       <div className="shell">
         <header className="top">
           <span className="brand">🍓 DULCERUTA</span><span className="sp" />
-          <small>{perfil.nombre} · {perfil.rol}</small>
+          <span className="who">{perfil.nombre}<br />{perfil.rol}</span>
           <button onClick={() => sb.auth.signOut()}>Salir</button>
         </header>
         <nav className="tabs">
-          {TABS.filter(t => !t[2] || ctx.isAdmin).map(t => (
-            <button key={t[0]} className={tab === t[0] ? 'on' : ''} onClick={() => setTab(t[0])}>{t[1]}</button>
+          {TABS.filter(t => !t[3] || ctx.isAdmin).map(t => (
+            <button key={t[0]} className={tab === t[0] ? 'on' : ''} onClick={() => setTab(t[0])}>
+              <span className="ic">{t[1]}</span>{t[2]}
+            </button>
           ))}
         </nav>
-        <main><Vista pos={pos} setPos={setPos} /></main>
+        <main id="main"><Vista pos={pos} setPos={setPos} /></main>
       </div>
       <Toast t={toastState} />
     </AppCtx.Provider>

@@ -8,6 +8,19 @@ export const hora = iso => new Date(iso).toLocaleTimeString('es-PE', { hour: '2-
 export const fechaHora = iso => new Date(iso).toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short' });
 export const METODOS = { efectivo: 'Efectivo', yape: 'Yape', plin: 'Plin', transferencia: 'Transf.' };
 
+export const ICONOS_PAGO = { efectivo: '💵', yape: '📱', plin: '💜', transferencia: '🏦' };
+export const vibrar = (p = 10) => { try { navigator.vibrate?.(p); } catch { /* sin soporte */ } };
+export function emojiDe(p) {
+  const n = p.nombre.toLowerCase();
+  if (p.categoria === 'fresas' || n.includes('fresa')) return '🍓';
+  if (n.includes('chocolate')) return '🍫';
+  if (n.includes('vainilla')) return '🍦';
+  if (n.includes('moca')) return '☕';
+  if (n.includes('caf')) return '☕';
+  if (n.includes('oreo')) return '🍪';
+  return '🥤';
+}
+
 export function downloadCSV(nombre, filas) {
   const csv = filas.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
   const a = document.createElement('a');

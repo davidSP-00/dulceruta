@@ -15,9 +15,11 @@ export default function Login({ aviso }) {
   };
 
   return (
+    <div className="login-wrap">
     <form className="login" onSubmit={submit}>
       <div className="logo">🍓</div>
-      <h2>DULCERUTA POS</h2>
+      <h2>DULCERUTA</h2>
+      <p>Punto de venta</p>
       {!configurado && <div className="err">Falta configurar .env (VITE_SUPABASE_URL y VITE_SUPABASE_ANON_KEY)</div>}
       <label>Correo</label>
       <input type="email" required autoComplete="username" value={email} onChange={e => setEmail(e.target.value)} />
@@ -26,5 +28,6 @@ export default function Login({ aviso }) {
       <button disabled={busy}>Ingresar</button>
       <div className="err">{err}</div>
     </form>
+    </div>
   );
 }
