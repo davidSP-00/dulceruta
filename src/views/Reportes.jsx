@@ -1,0 +1,74 @@
+import { useState, useEffect } from 'react';
+import { sb } from '../supabase.js';
+import { Bars } from '../components/Modal.jsx';
+import { money, ymd, startOf, endOf, fechaHora, METODOS, downloadCSV, sumBy } from '../utils.js';
+
+export default function Reportes() {
+  const hoy = ymd(new Date());
+  const [rep, setRep] = useState({ desde: hoy, hasta: hoy });
+  const [data, setData] = useState(null);
+  const [err, setErr] = useState('');
+
+  const rango = tipo => {
+    const d = new Date(), h = ymd(d);
+    if (tipo === '7') d.setDate(d.getDate() - 6);
+    if (tipo === 'mes') d.setDate(1);
+    setRep({ desde: ymd(d), hasta: h });
+  };
+
+  useEffect(() => {
+    setData(null);
+    sb.from('ventas').select('*, venta_items(*)')
+      .gte('fecha', startOf(rep.desde).toISOString()).lte('fecha', endOf(rep.hasta).toISOString())
+      .eq('anulada', false).order('fecha')
+      .then(({ data, error }) => error ? setErr(error.message) : (setErr(''), setData(data)));
+  }, [rep]);
+
+  let body = err ? <div className="err">{err}</div> : <div className="empty">Cargando…</div>;
+  if (data) {
+    const total = data.reduce((a, v) => a + Number(v.total), 0);
+    const items = data.flatMap(v => v.venta_items);
+    const porDia = sumBy(data, v => ymd(new Date(v.fecha)), v => Number(v.total)).sort((a, b) => a[0] < b[0] ? -1 : 1);
+    const porMetodo = sumBy(data, v => METODOS[v.metodo_pago], v => Number(v.total));
+    const porProd = sumBy(items, i => `${i.producto} ${i.tamano}`, i => i.cantidad);
+    const porCat = sumBy(items, i => i.categoria === 'frapes' ? 'Frapes' : 'Fresas con crema', i => Number(i.total));
+    const nTop = items.reduce((a, i) => a + i.toppings.length * i.cantidad, 0);
+    const tops = items.reduce((a, i) => a + Number(i.topping_total) * i.cantidad, 0);
+    const desc = data.reduce((a, v) => a + Number(v.descuento), 0);
+
+    body = <>
+      <div className="kpis">
+        <div className="kpi"><small>Ventas totales</small><div>{money(total)}</div></div>
+        <div className="kpi"><small>N° de ventas</small><div>{data.length}</div></div>
+        <div className="kpi"><small>Ticket promedio</small><div>{money(data.length ? total / data.length : 0)}</div></div>
+        <div className="kpi"><small>Toppings ({nTop})</small><div>{money(tops)}</div></div>
+        <div className="kpi"><small>Descuentos</small><div>{money(desc)}</div></div>
+      </div>
+      <div className="cols">
+        <div className="card"><h3>Ventas por día</h3><Bars items={porDia} /></div>
+        <div className="card"><h3>Por método de pago</h3><Bars items={porMetodo} /></div>
+        <div className="card"><h3>Por categoría</h3><Bars items={porCat} /></div>
+        <div className="card"><h3>Más vendidos (unidades)</h3><Bars items={porProd.slice(0, 12)} fmt={v => v + ' u.'} /></div>
+      </div>
+    </>;
+  }
+
+  const exportar = () => data && downloadCSV(`ventas_${rep.desde}_${rep.hasta}.csv`, [
+    ['Venta', 'Fecha', 'Producto', 'Tamaño', 'Cant', 'Precio', 'Toppings', 'Total linea', 'Pago', 'Descuento venta', 'Total venta'],
+    ...data.flatMap(v => v.venta_items.map(i => [v.id, fechaHora(v.fecha), i.producto, i.tamano, i.cantidad, i.precio_unit, i.toppings.length, i.total, METODOS[v.metodo_pago], v.descuento, v.total]))]);
+
+  return (
+    <>
+      <h2>Reportes</h2>
+      <div className="toolbar">
+        <button className="sec" onClick={() => rango('hoy')}>Hoy</button>
+        <button className="sec" onClick={() => rango('7')}>7 días</button>
+        <button className="sec" onClick={() => rango('mes')}>Este mes</button>
+        <input type="date" value={rep.desde} onChange={e => setRep({ ...rep, desde: e.target.value })} /> –
+        <input type="date" value={rep.hasta} onChange={e => setRep({ ...rep, hasta: e.target.value })} />
+        <button className="sec" onClick={exportar}>⬇ Exportar CSV</button>
+      </div>
+      {body}
+    </>
+  );
+}

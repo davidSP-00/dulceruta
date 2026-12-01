@@ -1,0 +1,59 @@
+import { useState, useEffect, useCallback } from 'react';
+import { sb } from '../supabase.js';
+import { useApp } from '../context.jsx';
+import { money, ymd, startOf, endOf, hora, METODOS } from '../utils.js';
+
+export default function Historial() {
+  const { isAdmin, reload, toast } = useApp();
+  const [fecha, setFecha] = useState(ymd(new Date()));
+  const [data, setData] = useState(null);
+  const [err, setErr] = useState('');
+
+  const cargar = useCallback(async () => {
+    const { data, error } = await sb.from('ventas').select('*, venta_items(*)')
+      .gte('fecha', startOf(fecha).toISOString()).lte('fecha', endOf(fecha).toISOString())
+      .order('fecha', { ascending: false });
+    if (error) setErr(error.message); else { setErr(''); setData(data); }
+  }, [fecha]);
+  useEffect(() => { setData(null); cargar(); }, [cargar]);
+
+  const anular = async id => {
+    if (!confirm(`¿Anular la venta #${id}? Se devolverá el stock.`)) return;
+    const { error } = await sb.rpc('anular_venta', { p_id: id });
+    if (error) return toast(error.message, true);
+    toast('Venta anulada'); await reload(); cargar();
+  };
+
+  const validas = (data || []).filter(v => !v.anulada);
+  return (
+    <>
+      <h2>Historial de ventas</h2>
+      <div className="toolbar">
+        <input type="date" value={fecha} onChange={e => setFecha(e.target.value)} />
+        <span>{validas.length} ventas · {money(validas.reduce((a, v) => a + Number(v.total), 0))}</span>
+      </div>
+      {err && <div className="err">{err}</div>}
+      {!data && !err && <div className="empty">Cargando…</div>}
+      {data && !data.length && <div className="empty">Sin ventas este día</div>}
+      {data?.length > 0 && (
+        <table>
+          <thead><tr><th>#</th><th>Hora</th><th>Detalle</th><th>Pago</th><th className="n">Total</th><th /></tr></thead>
+          <tbody>
+            {data.map(v => (
+              <tr key={v.id} className={v.anulada ? 'void' : ''}>
+                <td>{v.id}</td><td>{hora(v.fecha)}</td>
+                <td>
+                  {v.venta_items.map(i => <div key={i.id}>{i.cantidad}× {i.producto} {i.tamano}{i.toppings.length ? ` (+${i.toppings.length} top.)` : ''}</div>)}
+                  {v.nota && <small>📝 {v.nota}</small>}
+                </td>
+                <td><span className="tag">{METODOS[v.metodo_pago]}</span></td>
+                <td className="n">{money(v.total)}</td>
+                <td>{v.anulada ? <span className="tag bad">Anulada</span> : isAdmin && <button className="ghost" onClick={() => anular(v.id)}>Anular</button>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </>
+  );
+}

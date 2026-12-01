@@ -1,0 +1,11 @@
+{
+  "name": "DULCERUTA POS",
+  "short_name": "DULCERUTA",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fff5f8",
+  "theme_color": "#d6336c",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
