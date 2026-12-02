@@ -1,7 +1,10 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { sb } from './supabase.js';
+import { useOnline, useInstall, guardarCache, leerCache } from './pwa.js';
+import logo from './img/logo.webp';
 import { AppCtx, useToast } from './context.jsx';
 import Login from './components/Login.jsx';
+import { Modal } from './components/Modal.jsx';
 import Vender from './views/Vender.jsx';
 import Historial from './views/Historial.jsx';
 import Reportes from './views/Reportes.jsx';
@@ -23,6 +26,11 @@ export default function App() {
   const [aviso, setAviso] = useState('');
   const [tab, setTab] = useState('vender');
   const [pos, setPos] = useState(POS0);
+  const [iosHelp, setIosHelp] = useState(false);
+  const online = useOnline();
+  const inst = useInstall();
+  const perfilRef = useRef(null);
+  perfilRef.current = perfil;
 
   const reload = useCallback(async () => {
     const [p, v, t, i, r] = await Promise.all([
@@ -33,7 +41,10 @@ export default function App() {
       sb.from('recetas').select('*'),
     ]);
     for (const x of [p, v, t, i, r]) if (x.error) throw x.error;
-    setCat({ productos: p.data, variantes: v.data, toppings: t.data, insumos: i.data, recetas: r.data });
+    const c = { productos: p.data, variantes: v.data, toppings: t.data, insumos: i.data, recetas: r.data };
+    setCat(c);
+    if (perfilRef.current) guardarCache({ perfil: perfilRef.current, cat: c });
+    return c;
   }, []);
 
   // sesion
@@ -43,18 +54,27 @@ export default function App() {
     return () => sub.subscription.unsubscribe();
   }, []);
 
-  // perfil + catalogo al iniciar sesion
+  // perfil + catalogo al iniciar sesion (con copia local para abrir sin internet)
   useEffect(() => {
     if (!session) { setPerfil(null); setPos(POS0); return; }
     (async () => {
-      const { data, error } = await sb.from('profiles').select('*').eq('id', session.user.id).single();
-      if (error) { setAviso('Tu usuario no tiene perfil. Revisa supabase/schema.sql'); await sb.auth.signOut(); return; }
-      try { await reload(); } catch (e) { setAviso('Error al cargar datos: ' + e.message); await sb.auth.signOut(); return; }
-      setAviso(''); setTab('vender'); setPerfil(data);
+      const uid = session.user.id;
+      try {
+        const { data, error } = await sb.from('profiles').select('*').eq('id', uid).single();
+        if (error && error.code === 'PGRST116') { setAviso('Tu usuario no tiene perfil. Revisa supabase/schema.sql'); await sb.auth.signOut(); return; }
+        if (error) throw error;
+        const c = await reload();
+        guardarCache({ perfil: data, cat: c });
+        setAviso(''); setTab('vender'); setPerfil(data);
+      } catch (e) {
+        const c = leerCache(uid);
+        if (c) { setCat(c.cat); setPerfil(c.perfil); setAviso(''); setTab('vender'); toast('Modo sin conexión: datos guardados'); return; }
+        setAviso('No se pudo cargar: ' + e.message); await sb.auth.signOut();
+      }
     })();
-  }, [session?.user?.id, reload]);
+  }, [session?.user?.id, reload, toast]);
 
-  const ctx = useMemo(() => ({ ...cat, perfil, user: session?.user, isAdmin: perfil?.rol === 'admin', reload, toast }), [cat, perfil, session, reload, toast]);
+  const ctx = useMemo(() => ({ ...cat, perfil, user: session?.user, isAdmin: perfil?.rol === 'admin', online, reload, toast }), [cat, perfil, session, online, reload, toast]);
 
   if (session === undefined || (session && !perfil && !aviso)) return <div className="spin" />;
   if (!session || !perfil) return <><Login aviso={aviso} /><Toast t={toastState} /></>;
@@ -64,10 +84,20 @@ export default function App() {
     <AppCtx.Provider value={ctx}>
       <div className="shell">
         <header className="top">
-          <span className="brand">🍓 DULCERUTA</span><span className="sp" />
+          <img className="logo-h" src={logo} alt="DULCERUTA" /><span className="sp" />
+          {inst.puede && (
+            <button className="instalar" onClick={() => inst.ios ? setIosHelp(true) : inst.instalar()}>⬇ Instalar</button>
+          )}
           <span className="who">{perfil.nombre}<br />{perfil.rol}</span>
           <button onClick={() => sb.auth.signOut()}>Salir</button>
         </header>
+        {iosHelp && (
+          <Modal onClose={() => setIosHelp(false)}>
+            <h3>Instalar en iPhone</h3>
+            <p>1. Abre esta página en <b>Safari</b>.<br />2. Toca el botón <b>Compartir</b> (⬆️).<br />3. Elige <b>Agregar a pantalla de inicio</b>.</p>
+            <div className="acts"><button onClick={() => setIosHelp(false)}>Entendido</button></div>
+          </Modal>
+        )}
         <nav className="tabs">
           {TABS.filter(t => !t[3] || ctx.isAdmin).map(t => (
             <button key={t[0]} className={tab === t[0] ? 'on' : ''} onClick={() => setTab(t[0])}>
@@ -75,7 +105,10 @@ export default function App() {
             </button>
           ))}
         </nav>
-        <main id="main"><Vista pos={pos} setPos={setPos} /></main>
+        <main id="main">
+          {!online && <div className="offline">📡 Sin conexión · no se pueden registrar ventas</div>}
+          <Vista pos={pos} setPos={setPos} />
+        </main>
       </div>
       <Toast t={toastState} />
     </AppCtx.Provider>

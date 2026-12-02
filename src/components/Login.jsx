@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { sb, configurado } from '../supabase.js';
+import logo from '../img/logo.webp';
 
 export default function Login({ aviso }) {
   const [email, setEmail] = useState('');
@@ -17,8 +18,7 @@ export default function Login({ aviso }) {
   return (
     <div className="login-wrap">
     <form className="login" onSubmit={submit}>
-      <div className="logo">🍓</div>
-      <h2>DULCERUTA</h2>
+      <img className="logo-l" src={logo} alt="DULCERUTA" />
       <p>Punto de venta</p>
       {!configurado && <div className="err">Falta configurar .env (VITE_SUPABASE_URL y VITE_SUPABASE_ANON_KEY)</div>}
       <label>Correo</label>

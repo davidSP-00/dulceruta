@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { sb } from '../supabase.js';
+import logo from '../img/logo.webp';
 import { useApp } from '../context.jsx';
 import { Modal } from '../components/Modal.jsx';
 import { money, num, METODOS, ICONOS_PAGO, emojiDe, vibrar, fechaHora } from '../utils.js';
 
 export default function Vender({ pos, setPos }) {
-  const { productos, variantes, toppings, reload, toast } = useApp();
+  const { productos, variantes, toppings, reload, toast, online } = useApp();
   const { cart, cat, metodo, descuento, recibido, nota } = pos;
   const [busy, setBusy] = useState(false);
   const [ticket, setTicket] = useState(null);
@@ -36,6 +37,7 @@ export default function Vender({ pos, setPos }) {
   };
 
   const cobrar = async () => {
+    if (!online) return toast('Sin conexión: no se puede registrar la venta', true);
     if (metodo === 'efectivo' && recibido !== '' && num(recibido) < total) return toast('El monto recibido es menor al total', true);
     setBusy(true);
     const { data, error } = await sb.rpc('crear_venta', {
@@ -156,7 +158,7 @@ export default function Vender({ pos, setPos }) {
               <div><label>Vuelto</label><div className="vuelto">{money(vuelto)}</div></div>
             </div>
           </>}
-          <button className="cobrar" disabled={!cart.length || busy} onClick={cobrar}>{busy ? 'Registrando…' : `Cobrar ${money(total)}`}</button>
+          <button className="cobrar" disabled={!cart.length || busy || !online} onClick={cobrar}>{busy ? 'Registrando…' : !online ? 'Sin conexión' : `Cobrar ${money(total)}`}</button>
           {cart.length > 0 && <button className="ghost" style={{ width: '100%', marginTop: '.3rem' }}
             onClick={() => set({ cart: [], descuento: '', recibido: '', nota: '' })}>Vaciar pedido</button>}
         </div>
@@ -173,7 +175,7 @@ function Ticket({ c, toppings, lineaTotal, onClose }) {
       <div className="okmark">✓</div>
       <h3 style={{ textAlign: 'center', margin: 0 }}>¡Venta registrada!</h3>
       <div className="ticket">
-        <div className="c"><b>🍓 DULCERUTA</b><br />Ticket #{c.id}<br />{fechaHora(c.fecha)}</div><hr />
+        <div className="c"><img src={logo} alt="" style={{ width: 90, display: 'block', margin: '0 auto' }} /><b>DULCERUTA</b><br />Ticket #{c.id}<br />{fechaHora(c.fecha)}</div><hr />
         {c.items.map((l, i) => (
           <div key={i}>
             <div className="l"><span>{l.cant} x {l.nombre} {l.tamano}</span><span>{money(lineaTotal(l))}</span></div>
