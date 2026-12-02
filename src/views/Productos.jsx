@@ -6,7 +6,7 @@ import { money, num } from '../utils.js';
 
 const CATS = [['frapes', 'Frape'], ['fresas', 'Fresas con crema']];
 
-export default function Productos() {
+export default function Productos({ setPos }) {
   const { productos, variantes, toppings, user, reload, toast } = useApp();
   const [users, setUsers] = useState([]);
   const [fm, setFm] = useState(null);
@@ -15,6 +15,18 @@ export default function Productos() {
 
   const ok = async q => { const { error } = await q; if (error) throw error; await reload(); };
   const run = async q => { try { await ok(q); } catch (e) { toast(e.message, true); } };
+
+  // Eliminar producto: sus tamaños y recetas se borran con él; las ventas pasadas se conservan
+  // (cada venta guarda el nombre y precio del producto al momento de vender).
+  const eliminarProducto = async p => {
+    if (!confirm(`¿Eliminar "${p.nombre}" y todos sus tamaños?\n\nLas ventas anteriores se conservan en el historial. Si solo quieres dejar de venderlo, usa "Ocultar".`)) return;
+    const vids = variantes.filter(v => v.producto_id === p.id).map(v => v.id);
+    try {
+      await ok(sb.from('productos').delete().eq('id', p.id));
+      setPos?.(s => ({ ...s, cart: s.cart.filter(l => !vids.includes(l.vid)) }));
+      toast('Producto eliminado');
+    } catch (e) { toast(e.message, true); }
+  };
 
   const nuevoProducto = () => setFm({
     title: 'Nuevo producto',
@@ -67,7 +79,8 @@ export default function Productos() {
                 </div></td>
                 <td className="n" data-label="">
                   <button className="ghost" onClick={() => editarProducto(p)}>Editar</button>{' '}
-                  <button className="ghost" onClick={() => run(sb.from('productos').update({ activo: !p.activo }).eq('id', p.id))}>{p.activo ? 'Ocultar' : 'Mostrar'}</button>
+                  <button className="ghost" onClick={() => run(sb.from('productos').update({ activo: !p.activo }).eq('id', p.id))}>{p.activo ? 'Ocultar' : 'Mostrar'}</button>{' '}
+                  <button className="ghost" style={{ color: 'var(--bad)' }} onClick={() => eliminarProducto(p)}>🗑 Eliminar</button>
                 </td>
               </tr>
             ))}
