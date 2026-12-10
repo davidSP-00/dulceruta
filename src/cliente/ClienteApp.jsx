@@ -155,14 +155,14 @@ function Acceso({ onOk, onPersonal }) {
         <label>Celular</label>
         <input required inputMode="numeric" autoComplete="tel" maxLength={9} placeholder="9XXXXXXXX" value={f.celular}
           onChange={e => setF({ ...f, celular: e.target.value.replace(/\D/g, '') })} />
-        <label>{modo === 'login' ? 'PIN (4 números)' : 'Elige un PIN de 4 números'}</label>
-        <input required type="password" inputMode="numeric" maxLength={4} autoComplete={modo === 'login' ? 'current-password' : 'new-password'}
-          value={f.pin} onChange={e => setF({ ...f, pin: e.target.value.replace(/\D/g, '') })} />
+        <label>{modo === 'login' ? 'Contraseña' : 'Elige una contraseña (mínimo 6 caracteres)'}</label>
+        <input required type="password" minLength={modo === 'login' ? undefined : 6} maxLength={72} autoComplete={modo === 'login' ? 'current-password' : 'new-password'}
+          value={f.pin} onChange={e => setF({ ...f, pin: e.target.value })} />
         <div className="priv">
           <span className="lock">🔒</span>
           <div>
             <b>Tus datos están protegidos</b>
-            <small>Tu celular solo sirve para identificar tu tarjeta de fidelidad: no lo compartimos con terceros y solo lo ve el personal autorizado de DULCERUTA. Tu PIN se guarda cifrado y nadie puede verlo. Tu código QR no contiene tu número.</small>
+            <small>Tu celular solo sirve para identificar tu tarjeta de fidelidad: no lo compartimos con terceros y solo lo ve el personal autorizado de DULCERUTA. Tu contraseña se guarda cifrada y nadie puede verlo. Tu código QR no contiene tu número.</small>
           </div>
         </div>
         <button disabled={busy}>{busy ? 'Un momento…' : modo === 'login' ? 'Entrar' : 'Crear mi tarjeta'}</button>

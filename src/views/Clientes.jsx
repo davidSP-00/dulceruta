@@ -26,10 +26,10 @@ export default function Clientes() {
   useEffect(() => { QRCode.toDataURL(enlace, { width: 360, margin: 1 }).then(setQr).catch(() => { }); }, [enlace]);
 
   const resetPin = async c => {
-    const pin = prompt(`Nuevo PIN de 4 números para ${c.nombre}:`);
+    const pin = prompt(`Nueva contraseña (mínimo 6 caracteres) para ${c.nombre}:`);
     if (pin === null) return;
     const { error } = await sb.rpc('fid_reset_pin', { p_cliente: c.id, p_pin: pin });
-    toast(error ? error.message : 'PIN actualizado', !!error);
+    toast(error ? error.message : 'Contraseña actualizada', !!error);
   };
 
   const lista = (data || []).filter(c => {
@@ -67,7 +67,7 @@ export default function Clientes() {
                 <td data-label="Sellos">🍓 {venc(c) ? 0 : c.sellos_ciclo}/10 {c.ciclo > 1 && <small>(tarjeta {c.ciclo})</small>}</td>
                 <td data-label="Premios">{pend[c.id] ? <span className="tag ok">🎁 {pend[c.id]}</span> : '—'}</td>
                 <td data-label="Última visita">{c.ultima_visita ? new Date(c.ultima_visita).toLocaleDateString('es-PE') : '—'}</td>
-                <td data-label="">{isAdmin && <button className="ghost" onClick={() => resetPin(c)}>Cambiar PIN</button>}</td>
+                <td data-label="">{isAdmin && <button className="ghost" onClick={() => resetPin(c)}>Cambiar contraseña</button>}</td>
               </tr>
             ))}
           </tbody>

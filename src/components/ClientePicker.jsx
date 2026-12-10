@@ -74,8 +74,8 @@ export default function ClientePicker({ onSelect, onClose }) {
           <input value={f.nombre} onChange={e => setF({ ...f, nombre: e.target.value })} required />
           <label>Celular (9 dígitos)</label>
           <input inputMode="numeric" maxLength={9} value={f.celular} onChange={e => setF({ ...f, celular: e.target.value.replace(/\D/g, '') })} required />
-          <label>PIN de 4 números (lo elige el cliente)</label>
-          <input inputMode="numeric" type="password" maxLength={4} value={f.pin} onChange={e => setF({ ...f, pin: e.target.value.replace(/\D/g, '') })} required />
+          <label>Contraseña (mínimo 6 caracteres, la elige el cliente)</label>
+          <input type="password" minLength={6} maxLength={72} autoComplete="new-password" value={f.pin} onChange={e => setF({ ...f, pin: e.target.value })} required />
           <div className="acts"><button disabled={busy}>{busy ? 'Registrando…' : 'Registrar y usar'}</button></div>
         </form>
       )}

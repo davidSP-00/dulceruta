@@ -150,7 +150,7 @@ declare v_id bigint; v_tok uuid; v_cel text := regexp_replace(coalesce(p_celular
 begin
   if length(trim(coalesce(p_nombre,''))) < 2 then return jsonb_build_object('ok', false, 'error', 'Escribe tu nombre'); end if;
   if v_cel !~ '^9[0-9]{8}$' then return jsonb_build_object('ok', false, 'error', 'Celular invalido (9 digitos, empieza con 9)'); end if;
-  if coalesce(p_pin,'') !~ '^[0-9]{4}$' then return jsonb_build_object('ok', false, 'error', 'El PIN debe tener 4 numeros'); end if;
+  if length(coalesce(p_pin,'')) not between 6 and 72 then return jsonb_build_object('ok', false, 'error', 'La contrasena debe tener al menos 6 caracteres'); end if;
   if exists (select 1 from clientes where celular = v_cel) then
     return jsonb_build_object('ok', false, 'error', 'Ese celular ya esta registrado. Usa "Ya tengo tarjeta".');
   end if;
@@ -165,7 +165,7 @@ language plpgsql security definer set search_path = public, extensions as $$
 declare c clientes%rowtype; v_tok uuid; v_cel text := regexp_replace(coalesce(p_celular,''), '\D', '', 'g');
 begin
   select * into c from clientes where celular = v_cel for update;
-  if not found then return jsonb_build_object('ok', false, 'error', 'Celular o PIN incorrectos'); end if;
+  if not found then return jsonb_build_object('ok', false, 'error', 'Celular o contrasena incorrectos'); end if;
   if c.bloqueado_hasta is not null and c.bloqueado_hasta > now() then
     return jsonb_build_object('ok', false, 'error', 'Demasiados intentos. Intenta de nuevo en unos minutos.');
   end if;
@@ -174,7 +174,7 @@ begin
       bloqueado_hasta = case when intentos + 1 >= 5 then now() + interval '15 minutes' end,
       intentos = case when intentos + 1 >= 5 then 0 else intentos + 1 end
      where id = c.id;
-    return jsonb_build_object('ok', false, 'error', 'Celular o PIN incorrectos');
+    return jsonb_build_object('ok', false, 'error', 'Celular o contrasena incorrectos');
   end if;
   update clientes set intentos = 0, bloqueado_hasta = null where id = c.id;
   insert into cliente_sesiones (cliente_id) values (c.id) returning token into v_tok;
@@ -233,7 +233,7 @@ begin
            order by nombre limit 15) x), '[]'::jsonb);
 end $$;
 
--- registrar a un cliente desde el mostrador (el cliente elige su PIN)
+-- registrar a un cliente desde el mostrador (el cliente elige su contrasena)
 create or replace function fid_registrar_staff(p_nombre text, p_celular text, p_pin text) returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
 declare r jsonb;
@@ -268,7 +268,7 @@ create or replace function fid_reset_pin(p_cliente bigint, p_pin text) returns v
 language plpgsql security definer set search_path = public, extensions as $$
 begin
   if not es_admin() then raise exception 'Solo el administrador'; end if;
-  if coalesce(p_pin,'') !~ '^[0-9]{4}$' then raise exception 'El PIN debe tener 4 numeros'; end if;
+  if length(coalesce(p_pin,'')) not between 6 and 72 then raise exception 'La contrasena debe tener al menos 6 caracteres'; end if;
   update clientes set pin_hash = crypt(p_pin, gen_salt('bf')), intentos = 0, bloqueado_hasta = null where id = p_cliente;
   delete from cliente_sesiones where cliente_id = p_cliente;
 end $$;
