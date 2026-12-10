@@ -38,7 +38,7 @@ create trigger on_auth_user_created after insert on auth.users
 create table if not exists productos (
   id bigint generated always as identity primary key,
   nombre text not null,
-  categoria text not null check (categoria in ('fresas','frapes')),
+  categoria text not null check (categoria in ('fresas','frapes','bebidas')),
   activo boolean not null default true,
   orden int not null default 0
 );
@@ -141,7 +141,8 @@ create policy "items ver" on venta_items for select to authenticated
 -- p_items: [{"variante_id":1,"cantidad":2,"toppings":[1,1]}]
 -- Los precios se recalculan en el servidor (no se confia en el navegador).
 create or replace function crear_venta(
-  p_items jsonb, p_descuento numeric, p_metodo text, p_recibido numeric, p_nota text
+  p_items jsonb, p_descuento numeric, p_metodo text, p_recibido numeric, p_nota text,
+  p_fecha timestamptz default null
 ) returns bigint
 language plpgsql security definer set search_path = public as $$
 declare
@@ -152,8 +153,8 @@ begin
   if auth.uid() is null then raise exception 'No autenticado'; end if;
   if p_items is null or jsonb_array_length(p_items) = 0 then raise exception 'Carrito vacio'; end if;
 
-  insert into ventas (usuario_id, metodo_pago, nota)
-  values (auth.uid(), p_metodo, nullif(trim(coalesce(p_nota,'')), ''))
+  insert into ventas (usuario_id, metodo_pago, nota, fecha)
+  values (auth.uid(), p_metodo, nullif(trim(coalesce(p_nota,'')), ''), least(coalesce(p_fecha, now()), now()))
   returning id into v_id;
 
   for it in select value from jsonb_array_elements(p_items) loop
@@ -205,7 +206,7 @@ begin
    where vi.venta_id = p_id and r.insumo_id = i.id;
 end $$;
 
-grant execute on function crear_venta(jsonb, numeric, text, numeric, text) to authenticated;
+grant execute on function crear_venta(jsonb, numeric, text, numeric, text, timestamptz) to authenticated;
 grant execute on function anular_venta(bigint) to authenticated;
 
 -- ---------- Datos iniciales DULCERUTA ----------
@@ -216,7 +217,8 @@ insert into productos (nombre, categoria, orden) values
   ('Frape de Fresa',     'frapes', 4),
   ('Frape de Moca',      'frapes', 5),
   ('Frape de Cafe',      'frapes', 6),
-  ('Frape de Oreo',      'frapes', 7);
+  ('Frape de Oreo',      'frapes', 7),
+  ('Agua',               'bebidas', 8);
 
 insert into variantes (producto_id, tamano, precio)
   select id, t.tamano, t.precio from productos,
@@ -227,6 +229,9 @@ insert into variantes (producto_id, tamano, precio)
   select id, t.tamano, t.precio from productos,
   (values ('12oz', 12), ('16oz', 14)) as t(tamano, precio)
   where categoria = 'frapes';
+
+insert into variantes (producto_id, tamano, precio)
+  select id, 'Botella', 2.50 from productos where categoria = 'bebidas';
 
 insert into toppings (nombre, precio) values ('Topping extra', 1);
 

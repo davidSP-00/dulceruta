@@ -12,6 +12,7 @@ export const ICONOS_PAGO = { efectivo: '💵', yape: '📱', plin: '💜', trans
 export const vibrar = (p = 10) => { try { navigator.vibrate?.(p); } catch { /* sin soporte */ } };
 export function emojiDe(p) {
   const n = p.nombre.toLowerCase();
+  if (p.categoria === 'bebidas') return '💧';
   if (p.categoria === 'fresas' || n.includes('fresa')) return '🍓';
   if (n.includes('chocolate')) return '🍫';
   if (n.includes('vainilla')) return '🍦';

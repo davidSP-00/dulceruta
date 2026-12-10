@@ -31,7 +31,7 @@ export default function Reportes() {
     const porDia = sumBy(data, v => ymd(new Date(v.fecha)), v => Number(v.total)).sort((a, b) => a[0] < b[0] ? -1 : 1);
     const porMetodo = sumBy(data, v => METODOS[v.metodo_pago], v => Number(v.total));
     const porProd = sumBy(items, i => `${i.producto} ${i.tamano}`, i => i.cantidad);
-    const porCat = sumBy(items, i => i.categoria === 'frapes' ? 'Frapes' : 'Fresas con crema', i => Number(i.total));
+    const porCat = sumBy(items, i => ({ frapes: 'Frapes', bebidas: 'Bebidas' })[i.categoria] || 'Fresas con crema', i => Number(i.total));
     const nTop = items.reduce((a, i) => a + i.toppings.length * i.cantidad, 0);
     const tops = items.reduce((a, i) => a + Number(i.topping_total) * i.cantidad, 0);
     const desc = data.reduce((a, v) => a + Number(v.descuento), 0);

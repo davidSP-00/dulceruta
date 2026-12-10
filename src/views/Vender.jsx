@@ -3,11 +3,13 @@ import { sb } from '../supabase.js';
 import logo from '../img/logo.webp';
 import { useApp } from '../context.jsx';
 import { Modal } from '../components/Modal.jsx';
-import { money, num, METODOS, ICONOS_PAGO, emojiDe, vibrar, fechaHora } from '../utils.js';
+import { money, num, METODOS, ICONOS_PAGO, emojiDe, vibrar, fechaHora, ymd } from '../utils.js';
 
 export default function Vender({ pos, setPos }) {
   const { productos, variantes, toppings, reload, toast, online } = useApp();
-  const { cart, cat, metodo, descuento, recibido, nota } = pos;
+  const { cart, cat, metodo, descuento, recibido, nota, fecha = '' } = pos;
+  const hoy = ymd(new Date());
+  const esPasada = fecha !== '' && fecha < hoy;
   const [busy, setBusy] = useState(false);
   const [ticket, setTicket] = useState(null);
   const [open, setOpen] = useState(false);   // panel del pedido (movil)
@@ -44,12 +46,13 @@ export default function Vender({ pos, setPos }) {
       p_items: cart.map(l => ({ variante_id: l.vid, cantidad: l.cant, toppings: l.toppings })),
       p_descuento: desc, p_metodo: metodo,
       p_recibido: metodo === 'efectivo' ? (recibido === '' ? total : num(recibido)) : null, p_nota: nota,
+      p_fecha: esPasada ? new Date(fecha + 'T12:00:00').toISOString() : null,
     });
     setBusy(false);
     if (error) return toast('Error: ' + error.message, true);
     vibrar([20, 40, 20]);
-    setTicket({ id: data, items: cart, sub: subtotal, desc, total, metodo, rec: num(recibido) || total, fecha: new Date().toISOString() });
-    setPos(p => ({ ...p, cart: [], descuento: '', recibido: '', nota: '', metodo: 'efectivo' }));
+    setTicket({ id: data, items: cart, sub: subtotal, desc, total, metodo, rec: num(recibido) || total, fecha: esPasada ? new Date(fecha + 'T12:00:00').toISOString() : new Date().toISOString() });
+    setPos(p => ({ ...p, cart: [], descuento: '', recibido: '', nota: '', metodo: 'efectivo', fecha: '' }));
     setOpen(false);
     reload().catch(() => { });
   };
@@ -63,6 +66,7 @@ export default function Vender({ pos, setPos }) {
         <div className="seg">
           <button className={cat === 'frapes' ? 'on' : ''} onClick={() => set({ cat: 'frapes' })}>🥤 Frapes</button>
           <button className={cat === 'fresas' ? 'on' : ''} onClick={() => set({ cat: 'fresas' })}>🍓 Fresas con crema</button>
+          <button className={cat === 'bebidas' ? 'on' : ''} onClick={() => set({ cat: 'bebidas' })}>💧 Bebidas</button>
         </div>
         <div className="grid">
           {prods.map(p => (
@@ -133,8 +137,12 @@ export default function Vender({ pos, setPos }) {
         </div>
 
         <div className="totals">
-          <details className="extra" open={desc > 0 || nota !== ''}>
-            <summary>＋ Descuento / nota</summary>
+          <details className="extra" open={desc > 0 || nota !== '' || esPasada}>
+            <summary>＋ Fecha / descuento / nota</summary>
+            <div style={{ marginBottom: '.4rem' }}>
+              <label>Fecha de la venta {esPasada && <b style={{ color: '#c0392b' }}>(venta anterior)</b>}</label>
+              <input type="date" max={hoy} value={fecha || hoy} onChange={e => set({ fecha: e.target.value >= hoy ? '' : e.target.value })} />
+            </div>
             <div className="two">
               <div><label>Descuento (S/)</label><input inputMode="decimal" placeholder="0.00" value={descuento} onChange={e => set({ descuento: e.target.value })} /></div>
               <div><label>Nota</label><input placeholder="Opcional" value={nota} onChange={e => set({ nota: e.target.value })} /></div>
@@ -160,7 +168,7 @@ export default function Vender({ pos, setPos }) {
           </>}
           <button className="cobrar" disabled={!cart.length || busy || !online} onClick={cobrar}>{busy ? 'Registrando…' : !online ? 'Sin conexión' : `Cobrar ${money(total)}`}</button>
           {cart.length > 0 && <button className="ghost" style={{ width: '100%', marginTop: '.3rem' }}
-            onClick={() => set({ cart: [], descuento: '', recibido: '', nota: '' })}>Vaciar pedido</button>}
+            onClick={() => set({ cart: [], descuento: '', recibido: '', nota: '', fecha: '' })}>Vaciar pedido</button>}
         </div>
       </aside>
 

@@ -4,7 +4,7 @@ import { useApp } from '../context.jsx';
 import { FormModal } from '../components/Modal.jsx';
 import { money, num } from '../utils.js';
 
-const CATS = [['frapes', 'Frape'], ['fresas', 'Fresas con crema']];
+const CATS = [['frapes', 'Frape'], ['fresas', 'Fresas con crema'], ['bebidas', 'Bebidas']];
 
 export default function Productos({ setPos }) {
   const { productos, variantes, toppings, user, reload, toast } = useApp();
