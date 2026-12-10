@@ -161,8 +161,8 @@ function Acceso({ onOk, onPersonal }) {
         <div className="priv">
           <span className="lock">🔒</span>
           <div>
-            <b>Tus datos están protegidos</b>
-            <small>Tu celular solo sirve para identificar tu tarjeta de fidelidad: no lo compartimos con terceros y solo lo ve el personal autorizado de DULCERUTA. Tu contraseña se guarda cifrada y nadie puede verlo. Tu código QR no contiene tu número.</small>
+            <b>Tu número está protegido</b>
+            <small>Tu celular solo sirve para identificar tu tarjeta de fidelidad. No lo compartimos con nadie y solo lo ve el personal autorizado de DULCERUTA. Tu código QR no contiene tu número.</small>
           </div>
         </div>
         <button disabled={busy}>{busy ? 'Un momento…' : modo === 'login' ? 'Entrar' : 'Crear mi tarjeta'}</button>
