@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { sb } from '../supabase.js';
 import { Bars } from '../components/Modal.jsx';
-import { money, ymd, startOf, endOf, fechaHora, METODOS, downloadCSV, sumBy } from '../utils.js';
+import { money, ymd, startOf, endOf, METODOS, sumBy } from '../utils.js';
+import { exportarExcel } from '../excel.js';
 
 export default function Reportes() {
   const hoy = ymd(new Date());
@@ -62,9 +63,11 @@ export default function Reportes() {
     </>;
   }
 
-  const exportar = () => data && downloadCSV(`ventas_${rep.desde}_${rep.hasta}.csv`, [
-    ['Venta', 'Fecha', 'Producto', 'Tamaño', 'Cant', 'Precio', 'Toppings', 'Total linea', 'Pago', 'Descuento venta', 'Total venta'],
-    ...data.flatMap(v => v.venta_items.map(i => [v.id, fechaHora(v.fecha), i.producto, i.tamano, i.cantidad, i.precio_unit, i.toppings.length, i.total, METODOS[v.metodo_pago], v.descuento, v.total]))]);
+  const exportar = async () => {
+    if (!data) return;
+    try { await exportarExcel({ ventas: data, gastos, desde: rep.desde, hasta: rep.hasta }); }
+    catch (e) { setErr('No se pudo generar el Excel: ' + e.message); }
+  };
 
   return (
     <>
@@ -75,7 +78,7 @@ export default function Reportes() {
         <button className="sec" onClick={() => rango('mes')}>Este mes</button>
         <input type="date" value={rep.desde} onChange={e => setRep({ ...rep, desde: e.target.value })} /> –
         <input type="date" value={rep.hasta} onChange={e => setRep({ ...rep, hasta: e.target.value })} />
-        <button className="sec" onClick={exportar}>⬇ Exportar CSV</button>
+        <button className="sec" onClick={exportar}>⬇ Exportar Excel</button>
       </div>
       {body}
     </>
