@@ -31,8 +31,11 @@ export default function App() {
   const [pos, setPos] = useState(POS0);
   const [iosHelp, setIosHelp] = useState(false);
   const [modo, setModo] = useState(() => {
+    // Por defecto la pantalla inicial es la del cliente; el personal entra por un acceso discreto.
     if (location.hash === '#cliente') localStorage.setItem('dr_modo', 'cliente');
-    return localStorage.getItem('dr_modo');
+    if (location.hash === '#personal') localStorage.setItem('dr_modo', 'personal');
+    const hayCuenta = Object.keys(localStorage).some(k => k.startsWith('sb-') && k.endsWith('-auth-token'));
+    return localStorage.getItem('dr_modo') === 'personal' || (hayCuenta && localStorage.getItem('dr_modo') !== 'cliente') ? 'personal' : 'cliente';
   });
   const online = useOnline();
   const inst = useInstall();
@@ -84,7 +87,7 @@ export default function App() {
   const ctx = useMemo(() => ({ ...cat, perfil, user: session?.user, isAdmin: perfil?.rol === 'admin', online, reload, toast }), [cat, perfil, session, online, reload, toast]);
 
   if (modo === 'cliente') {
-    return <><ClienteApp onPersonal={() => { localStorage.removeItem('dr_modo'); history.replaceState(null, '', location.pathname); setModo(null); }} /></>;
+    return <ClienteApp onPersonal={() => { localStorage.setItem('dr_modo', 'personal'); history.replaceState(null, '', location.pathname); setModo('personal'); }} />;
   }
   if (session === undefined || (session && !perfil && !aviso)) return <div className="spin" />;
   if (!session || !perfil) return <><Login aviso={aviso} onCliente={() => { localStorage.setItem('dr_modo', 'cliente'); setModo('cliente'); }} /><Toast t={toastState} /></>;

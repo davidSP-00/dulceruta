@@ -94,7 +94,6 @@ export default function ClienteApp({ onPersonal }) {
         <h3>Tu código</h3>
         {qrImg ? <img src={qrImg} alt="Código QR" /> : <div className="spin" style={{ margin: '2rem auto' }} />}
         <p className="hint">Muéstralo en caja para sumar tu sello o canjear tu premio.</p>
-        <small className="hint">{t.celular}</small>
       </section>
 
       <section className="card cli-card">
@@ -111,6 +110,7 @@ export default function ClienteApp({ onPersonal }) {
 
       <div className="cli-foot">
         <button className="ghost" onClick={salir}>Cerrar sesión</button>
+        <button className="ghost corner-s" onClick={onPersonal}>Personal</button>
       </div>
 
       {iosHelp && (
@@ -144,6 +144,7 @@ function Acceso({ onOk, onPersonal }) {
 
   return (
     <div className="login-wrap">
+      <button type="button" className="ghost corner" onClick={onPersonal}>Personal</button>
       <form className="login" onSubmit={enviar}>
         <img className="logo-l" src={logo} alt="DULCERUTA" />
         <p>{modo === 'login' ? 'Entra a tu tarjeta de fidelidad' : 'Crea tu tarjeta · 10 sellos y 2 premios 🍓'}</p>
@@ -157,12 +158,18 @@ function Acceso({ onOk, onPersonal }) {
         <label>{modo === 'login' ? 'PIN (4 números)' : 'Elige un PIN de 4 números'}</label>
         <input required type="password" inputMode="numeric" maxLength={4} autoComplete={modo === 'login' ? 'current-password' : 'new-password'}
           value={f.pin} onChange={e => setF({ ...f, pin: e.target.value.replace(/\D/g, '') })} />
+        <div className="priv">
+          <span className="lock">🔒</span>
+          <div>
+            <b>Tus datos están protegidos</b>
+            <small>Tu celular solo sirve para identificar tu tarjeta de fidelidad: no lo compartimos con terceros y solo lo ve el personal autorizado de DULCERUTA. Tu PIN se guarda cifrado y nadie puede verlo. Tu código QR no contiene tu número.</small>
+          </div>
+        </div>
         <button disabled={busy}>{busy ? 'Un momento…' : modo === 'login' ? 'Entrar' : 'Crear mi tarjeta'}</button>
         <div className="err">{err}</div>
         <button type="button" className="ghost" onClick={() => { setModo(modo === 'login' ? 'registro' : 'login'); setErr(''); }}>
           {modo === 'login' ? 'Aún no tengo tarjeta · Registrarme' : 'Ya tengo tarjeta · Entrar'}
         </button>
-        <button type="button" className="ghost" onClick={onPersonal}>Soy personal del local</button>
       </form>
     </div>
   );

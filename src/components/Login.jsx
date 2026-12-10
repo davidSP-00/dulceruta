@@ -27,7 +27,7 @@ export default function Login({ aviso, onCliente }) {
       <input type="password" required autoComplete="current-password" value={pass} onChange={e => setPass(e.target.value)} />
       <button disabled={busy}>Ingresar</button>
       <div className="err">{err}</div>
-      {onCliente && <button type="button" className="ghost" onClick={onCliente}>🍓 Soy cliente · ver mi tarjeta</button>}
+      {onCliente && <button type="button" className="ghost" onClick={onCliente}>← Volver a la tarjeta del cliente</button>}
     </form>
     </div>
   );

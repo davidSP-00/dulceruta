@@ -267,3 +267,11 @@ tr.void td{text-decoration:line-through;color:var(--muted)}
 .qrbox img{width:min(78%,300px);image-rendering:pixelated;background:#fff;padding:10px;border-radius:16px}
 .reglas{margin:.3rem 0;padding-left:1.1rem;font-size:.92rem;display:grid;gap:.3rem}
 .cli-foot{text-align:center}
+.login-wrap{position:relative}
+.corner{position:absolute;top:calc(.5rem + var(--safe-t));right:.6rem;font-size:.72rem;opacity:.5;min-height:30px;padding:.2rem .5rem}
+.corner:hover,.corner-s:hover{opacity:1}
+.corner-s{font-size:.72rem;opacity:.5;min-height:30px}
+.priv{display:flex;gap:.6rem;text-align:left;background:var(--rosa-l);border-radius:14px;padding:.7rem .8rem;margin-top:1rem}
+.priv .lock{font-size:1.3rem;line-height:1}
+.priv b{display:block;font-size:.85rem;margin-bottom:.15rem}
+.priv small{display:block;color:var(--muted);font-size:.76rem;line-height:1.35}
