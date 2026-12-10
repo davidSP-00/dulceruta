@@ -257,3 +257,5 @@ create table if not exists gastos (
 create index if not exists gastos_fecha_idx on gastos(fecha);
 alter table gastos enable row level security;
 create policy "gastos admin" on gastos for all to authenticated using (es_admin()) with check (es_admin());
+
+-- ---------- Fidelidad: ver supabase/migracion_fidelidad.sql (ejecutar despues de este esquema) ----------

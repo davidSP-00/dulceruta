@@ -224,3 +224,46 @@ tr.void td{text-decoration:line-through;color:var(--muted)}
   .modal-bg{background:#fff}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- fidelidad ---------- */
+.hint{color:var(--muted);font-size:.82rem;margin:.5rem 0 0;display:block}
+.scan{position:relative;border-radius:16px;overflow:hidden;background:#000;aspect-ratio:1/1;max-height:60vh;margin:.5rem 0}
+.scan video{width:100%;height:100%;object-fit:cover;display:block}
+.scan .frame{position:absolute;inset:18%;border:3px solid var(--rosa-logo);border-radius:18px;box-shadow:0 0 0 999px rgba(0,0,0,.35);pointer-events:none}
+.plist{display:grid;gap:.4rem;margin-top:.6rem;max-height:45vh;overflow:auto}
+.prow{display:flex;justify-content:space-between;align-items:center;gap:.6rem;text-align:left;width:100%}
+.prow span{display:flex;flex-direction:column}
+.prow small{color:var(--muted);font-weight:500}
+.fidbox{padding:.6rem .8rem;border-bottom:1px solid var(--border);display:grid;gap:.4rem}
+.fidhead{display:flex;justify-content:space-between;align-items:center}
+.fidhead span{display:flex;flex-direction:column}
+.fidhead small{color:var(--muted)}
+.fidbar{display:flex;align-items:center;gap:4px}
+.fidbar i{flex:1;height:10px;border-radius:99px;background:var(--rosa-m);display:block}
+.fidbar i.on{background:var(--rosa)}
+.fidbar i.gift{background:repeating-linear-gradient(45deg,var(--rosa-m),var(--rosa-m) 3px,var(--card) 3px,var(--card) 6px)}
+.fidbar b{margin-left:.3rem;font-size:.85rem}
+.fidprem{display:flex;justify-content:space-between;align-items:center;gap:.5rem;background:var(--rosa-l);border-radius:12px;padding:.4rem .6rem;font-size:.88rem}
+.fidprem button{min-height:36px;padding:.3rem .8rem}
+.fidhint{color:var(--muted)}
+
+/* ---------- app del cliente ---------- */
+.cli{max-width:520px;margin:0 auto;padding:0 .9rem calc(2rem + var(--safe-b));min-height:100dvh}
+.cli-top{display:flex;align-items:center;gap:.7rem;padding:calc(.7rem + var(--safe-t)) 0 .7rem}
+.cli-top img{width:46px;height:46px;border-radius:12px}
+.cli-top div{flex:1;display:flex;flex-direction:column;line-height:1.15}
+.cli-top small{color:var(--muted)}
+.cli-top .instalar{background:var(--rosa-logo);color:#4a1a22;min-height:36px;padding:.3rem .8rem;font-size:.85rem}
+.cli-card{margin-bottom:.9rem;padding:1rem}
+.slots{display:grid;grid-template-columns:repeat(5,1fr);gap:.5rem;margin:.6rem 0}
+.slot{position:relative;aspect-ratio:1/1;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:700;color:var(--muted);background:var(--rosa-l);border:2px dashed var(--rosa-m)}
+.slot.on{background:var(--rosa-m);border:2px solid var(--rosa)}
+.slot.gift{border-color:var(--warn)}
+.slot .gb{position:absolute;right:-4px;top:-6px;font-size:.9rem}
+.cli-meta{display:flex;flex-direction:column;gap:.2rem}
+.prem{background:var(--rosa-l);border-radius:12px;padding:.6rem .8rem;margin-top:.5rem;display:flex;flex-direction:column;gap:.15rem}
+.prem small{color:var(--muted)}
+.qrbox{text-align:center}
+.qrbox img{width:min(78%,300px);image-rendering:pixelated;background:#fff;padding:10px;border-radius:16px}
+.reglas{margin:.3rem 0;padding-left:1.1rem;font-size:.92rem;display:grid;gap:.3rem}
+.cli-foot{text-align:center}

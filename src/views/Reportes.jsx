@@ -3,8 +3,11 @@ import { sb } from '../supabase.js';
 import { Bars } from '../components/Modal.jsx';
 import { money, ymd, startOf, endOf, METODOS, sumBy } from '../utils.js';
 import { exportarExcel } from '../excel.js';
+import { useApp } from '../context.jsx';
 
 export default function Reportes() {
+  const { variantes } = useApp();
+  const [fid, setFid] = useState({ sellos: 0, nuevos: 0 });
   const hoy = ymd(new Date());
   const [rep, setRep] = useState({ desde: hoy, hasta: hoy });
   const [data, setData] = useState(null);
@@ -26,7 +29,16 @@ export default function Reportes() {
       .then(({ data, error }) => error ? setErr(error.message) : (setErr(''), setData(data)));
     sb.from('gastos').select('*').gte('fecha', rep.desde).lte('fecha', rep.hasta).order('fecha')
       .then(({ data, error }) => error ? setErr(error.message) : setGastos(data));
+    const d0 = startOf(rep.desde).toISOString(), d1 = endOf(rep.hasta).toISOString();
+    Promise.all([
+      sb.from('sellos').select('id', { count: 'exact', head: true }).gte('fecha', d0).lte('fecha', d1),
+      sb.from('clientes').select('id', { count: 'exact', head: true }).gte('created_at', d0).lte('created_at', d1),
+    ]).then(([s, c]) => setFid({ sellos: s.count || 0, nuevos: c.count || 0 }));
   }, [rep]);
+
+  const premiosItems = (data || []).flatMap(v => v.venta_items).filter(i => i.producto.endsWith('(premio)'));
+  const premiosVal = premiosItems.reduce((a, i) => a + Number(variantes.find(x => x.id === i.variante_id)?.precio || 0), 0);
+  const fidelidad = { ...fid, premiosN: premiosItems.length, premiosVal };
 
   let body = err ? <div className="err">{err}</div> : <div className="empty">Cargando…</div>;
   if (data) {
@@ -52,6 +64,9 @@ export default function Reportes() {
         <div className="kpi"><small>Ticket promedio</small><div>{money(data.length ? total / data.length : 0)}</div></div>
         <div className="kpi"><small>Toppings ({nTop})</small><div>{money(tops)}</div></div>
         <div className="kpi"><small>Descuentos</small><div>{money(desc)}</div></div>
+        <div className="kpi"><small>Sellos entregados</small><div>{fid.sellos}</div></div>
+        <div className="kpi"><small>Clientes nuevos</small><div>{fid.nuevos}</div></div>
+        <div className="kpi"><small>Premios canjeados ({premiosItems.length})</small><div>{money(premiosVal)}</div></div>
       </div>
       <div className="cols">
         <div className="card"><h3>Ventas por día</h3><Bars items={porDia} /></div>
@@ -65,7 +80,7 @@ export default function Reportes() {
 
   const exportar = async () => {
     if (!data) return;
-    try { await exportarExcel({ ventas: data, gastos, desde: rep.desde, hasta: rep.hasta }); }
+    try { await exportarExcel({ ventas: data, gastos, fidelidad, desde: rep.desde, hasta: rep.hasta }); }
     catch (e) { setErr('No se pudo generar el Excel: ' + e.message); }
   };
 

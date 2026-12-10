@@ -59,7 +59,7 @@ function tabla(ws, fila, cols, filas, { moneda = [], total = null } = {}) {
   return fin;
 }
 
-export async function exportarExcel({ ventas, gastos, desde, hasta }) {
+export async function exportarExcel({ ventas, gastos, fidelidad = {}, desde, hasta }) {
   const ExcelJS = (await import('exceljs')).default;
   const wb = new ExcelJS.Workbook();
   wb.creator = 'DULCERUTA'; wb.created = new Date();
@@ -80,6 +80,8 @@ export async function exportarExcel({ ventas, gastos, desde, hasta }) {
     ['Ventas totales', totVentas, FMT], ['(−) Gastos', totGastos, FMT],
     ['GANANCIA NETA', null, FMT], ['N° de ventas', ventas.length, '0'],
     ['Ticket promedio', ventas.length ? totVentas / ventas.length : 0, FMT], ['Descuentos otorgados', totDesc, FMT],
+    ['Fidelidad · clientes nuevos', fidelidad.nuevos || 0, '0'], ['Fidelidad · sellos entregados', fidelidad.sellos || 0, '0'],
+    ['Fidelidad · premios canjeados', fidelidad.premiosN || 0, '0'], ['Fidelidad · valor de premios (precio lista)', fidelidad.premiosVal || 0, FMT],
   ];
   kpis.forEach(([l, v, f], i) => {
     const r = rs.getRow(4 + i);
@@ -95,7 +97,7 @@ export async function exportarExcel({ ventas, gastos, desde, hasta }) {
     }
   });
 
-  let fila = 12;
+  let fila = 4 + kpis.length + 2;
   const bloque = (t, datos, cab, moneda) => {
     rs.getCell(fila, 1).value = t; rs.getCell(fila, 1).font = { bold: true, size: 13, color: { argb: 'FFC23A55' } };
     fila++;

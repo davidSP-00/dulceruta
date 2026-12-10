@@ -1,6 +1,7 @@
 ﻿import { useState, useEffect, useCallback } from 'react';
 import { sb } from '../supabase.js';
 import { useApp } from '../context.jsx';
+import ClientePicker from '../components/ClientePicker.jsx';
 import { money, ymd, startOf, endOf, hora, METODOS } from '../utils.js';
 
 export default function Historial() {
@@ -8,6 +9,7 @@ export default function Historial() {
   const [fecha, setFecha] = useState(ymd(new Date()));
   const [data, setData] = useState(null);
   const [err, setErr] = useState('');
+  const [asignar, setAsignar] = useState(null);
 
   const cargar = useCallback(async () => {
     const { data, error } = await sb.from('ventas').select('*, venta_items(*)')
@@ -22,6 +24,14 @@ export default function Historial() {
     const { error } = await sb.rpc('anular_venta', { p_id: id });
     if (error) return toast(error.message, true);
     toast('Venta anulada'); await reload(); cargar();
+  };
+
+  const asignarCliente = async c => {
+    const id = asignar; setAsignar(null);
+    const { data, error } = await sb.rpc('fid_asignar_venta', { p_venta: id, p_cliente: c.id });
+    if (error) return toast(error.message, true);
+    toast(data.sello_venta ? `Sello sumado a ${data.nombre}: ${data.sellos}/10` : 'Cliente asignado (no suma sello: compra menor a S/ 8 o ya tiene sello ese día)');
+    cargar();
   };
 
   const validas = (data || []).filter(v => !v.anulada);
@@ -46,14 +56,18 @@ export default function Historial() {
                   {v.venta_items.map(i => <div key={i.id}>{i.cantidad}× {i.producto} {i.tamano}{i.toppings.length ? ` (+${i.toppings.length} top.)` : ''}</div>)}
                   {v.nota && <small>📝 {v.nota}</small>}
                 </td>
-                <td data-label="Pago"><span className="tag">{METODOS[v.metodo_pago]}</span></td>
+                <td data-label="Pago"><span className="tag">{METODOS[v.metodo_pago]}</span> {v.cliente_id && <span className="tag ok">🍓</span>}</td>
                 <td className="n" data-label="Total"><b>{money(v.total)}</b></td>
-                <td data-label="">{v.anulada ? <span className="tag bad">Anulada</span> : isAdmin && <button className="ghost" onClick={() => anular(v.id)}>Anular</button>}</td>
+                <td data-label="">{v.anulada ? <span className="tag bad">Anulada</span> : <>
+                  {!v.cliente_id && <button className="ghost" onClick={() => setAsignar(v.id)}>＋ Cliente</button>}
+                  {isAdmin && <button className="ghost" onClick={() => anular(v.id)}>Anular</button>}
+                </>}</td>
               </tr>
             ))}
           </tbody>
         </table>
       )}
+      {asignar && <ClientePicker onClose={() => setAsignar(null)} onSelect={asignarCliente} />}
     </>
   );
 }

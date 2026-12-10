@@ -11,13 +11,15 @@ import Reportes from './views/Reportes.jsx';
 import Inventario from './views/Inventario.jsx';
 import Productos from './views/Productos.jsx';
 import Gastos from './views/Gastos.jsx';
+import Clientes from './views/Clientes.jsx';
+import ClienteApp from './cliente/ClienteApp.jsx';
 
 const TABS = [
-  ['vender', '🛒', 'Vender', false], ['historial', '🧾', 'Historial', false],
+  ['vender', '🛒', 'Vender', false], ['historial', '🧾', 'Historial', false], ['clientes', '🎁', 'Clientes', false],
   ['gastos', '💸', 'Gastos', true], ['reportes', '📊', 'Reportes', true], ['inventario', '📦', 'Inventario', true], ['productos', '🍓', 'Productos', true],
 ];
-const VISTAS = { vender: Vender, historial: Historial, gastos: Gastos, reportes: Reportes, inventario: Inventario, productos: Productos };
-const POS0 = { cart: [], cat: 'frapes', metodo: 'efectivo', descuento: '', recibido: '', nota: '' };
+const VISTAS = { vender: Vender, historial: Historial, clientes: Clientes, gastos: Gastos, reportes: Reportes, inventario: Inventario, productos: Productos };
+const POS0 = { cart: [], cat: 'frapes', metodo: 'efectivo', descuento: '', recibido: '', nota: '', cliente: null };
 
 export default function App() {
   const [toastState, toast] = useToast();
@@ -28,6 +30,10 @@ export default function App() {
   const [tab, setTab] = useState('vender');
   const [pos, setPos] = useState(POS0);
   const [iosHelp, setIosHelp] = useState(false);
+  const [modo, setModo] = useState(() => {
+    if (location.hash === '#cliente') localStorage.setItem('dr_modo', 'cliente');
+    return localStorage.getItem('dr_modo');
+  });
   const online = useOnline();
   const inst = useInstall();
   const perfilRef = useRef(null);
@@ -77,8 +83,11 @@ export default function App() {
 
   const ctx = useMemo(() => ({ ...cat, perfil, user: session?.user, isAdmin: perfil?.rol === 'admin', online, reload, toast }), [cat, perfil, session, online, reload, toast]);
 
+  if (modo === 'cliente') {
+    return <><ClienteApp onPersonal={() => { localStorage.removeItem('dr_modo'); history.replaceState(null, '', location.pathname); setModo(null); }} /></>;
+  }
   if (session === undefined || (session && !perfil && !aviso)) return <div className="spin" />;
-  if (!session || !perfil) return <><Login aviso={aviso} /><Toast t={toastState} /></>;
+  if (!session || !perfil) return <><Login aviso={aviso} onCliente={() => { localStorage.setItem('dr_modo', 'cliente'); setModo('cliente'); }} /><Toast t={toastState} /></>;
 
   const Vista = VISTAS[tab];
   return (

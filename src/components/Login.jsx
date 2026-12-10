@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { sb, configurado } from '../supabase.js';
 import logo from '../img/logo.webp';
 
-export default function Login({ aviso }) {
+export default function Login({ aviso, onCliente }) {
   const [email, setEmail] = useState('');
   const [pass, setPass] = useState('');
   const [err, setErr] = useState(aviso || '');
@@ -27,6 +27,7 @@ export default function Login({ aviso }) {
       <input type="password" required autoComplete="current-password" value={pass} onChange={e => setPass(e.target.value)} />
       <button disabled={busy}>Ingresar</button>
       <div className="err">{err}</div>
+      {onCliente && <button type="button" className="ghost" onClick={onCliente}>🍓 Soy cliente · ver mi tarjeta</button>}
     </form>
     </div>
   );
