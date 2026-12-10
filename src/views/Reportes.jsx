@@ -7,6 +7,7 @@ export default function Reportes() {
   const hoy = ymd(new Date());
   const [rep, setRep] = useState({ desde: hoy, hasta: hoy });
   const [data, setData] = useState(null);
+  const [gastos, setGastos] = useState([]);
   const [err, setErr] = useState('');
 
   const rango = tipo => {
@@ -22,6 +23,8 @@ export default function Reportes() {
       .gte('fecha', startOf(rep.desde).toISOString()).lte('fecha', endOf(rep.hasta).toISOString())
       .eq('anulada', false).order('fecha')
       .then(({ data, error }) => error ? setErr(error.message) : (setErr(''), setData(data)));
+    sb.from('gastos').select('*').gte('fecha', rep.desde).lte('fecha', rep.hasta).order('fecha')
+      .then(({ data, error }) => error ? setErr(error.message) : setGastos(data));
   }, [rep]);
 
   let body = err ? <div className="err">{err}</div> : <div className="empty">Cargando…</div>;
@@ -34,11 +37,16 @@ export default function Reportes() {
     const porCat = sumBy(items, i => ({ frapes: 'Frapes', bebidas: 'Bebidas' })[i.categoria] || 'Fresas con crema', i => Number(i.total));
     const nTop = items.reduce((a, i) => a + i.toppings.length * i.cantidad, 0);
     const tops = items.reduce((a, i) => a + Number(i.topping_total) * i.cantidad, 0);
+    const totGastos = gastos.reduce((a, g) => a + Number(g.monto), 0);
+    const neto = total - totGastos;
+    const gastosPorConcepto = sumBy(gastos, g => g.concepto, g => Number(g.monto));
     const desc = data.reduce((a, v) => a + Number(v.descuento), 0);
 
     body = <>
       <div className="kpis">
         <div className="kpi"><small>Ventas totales</small><div>{money(total)}</div></div>
+        <div className="kpi"><small>Gastos</small><div>{money(totGastos)}</div></div>
+        <div className="kpi"><small>Ganancia neta (ventas − gastos)</small><div style={{ color: neto < 0 ? '#c92a2a' : '#2b8a3e' }}>{money(neto)}</div></div>
         <div className="kpi"><small>N° de ventas</small><div>{data.length}</div></div>
         <div className="kpi"><small>Ticket promedio</small><div>{money(data.length ? total / data.length : 0)}</div></div>
         <div className="kpi"><small>Toppings ({nTop})</small><div>{money(tops)}</div></div>
@@ -46,6 +54,7 @@ export default function Reportes() {
       </div>
       <div className="cols">
         <div className="card"><h3>Ventas por día</h3><Bars items={porDia} /></div>
+        <div className="card"><h3>Gastos por concepto</h3>{gastos.length ? <Bars items={gastosPorConcepto} /> : <div className="empty">Sin gastos</div>}</div>
         <div className="card"><h3>Por método de pago</h3><Bars items={porMetodo} /></div>
         <div className="card"><h3>Por categoría</h3><Bars items={porCat} /></div>
         <div className="card"><h3>Más vendidos (unidades)</h3><Bars items={porProd.slice(0, 12)} fmt={v => v + ' u.'} /></div>

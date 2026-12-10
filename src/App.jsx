@@ -10,12 +10,13 @@ import Historial from './views/Historial.jsx';
 import Reportes from './views/Reportes.jsx';
 import Inventario from './views/Inventario.jsx';
 import Productos from './views/Productos.jsx';
+import Gastos from './views/Gastos.jsx';
 
 const TABS = [
   ['vender', '🛒', 'Vender', false], ['historial', '🧾', 'Historial', false],
-  ['reportes', '📊', 'Reportes', true], ['inventario', '📦', 'Inventario', true], ['productos', '🍓', 'Productos', true],
+  ['gastos', '💸', 'Gastos', true], ['reportes', '📊', 'Reportes', true], ['inventario', '📦', 'Inventario', true], ['productos', '🍓', 'Productos', true],
 ];
-const VISTAS = { vender: Vender, historial: Historial, reportes: Reportes, inventario: Inventario, productos: Productos };
+const VISTAS = { vender: Vender, historial: Historial, gastos: Gastos, reportes: Reportes, inventario: Inventario, productos: Productos };
 const POS0 = { cart: [], cat: 'frapes', metodo: 'efectivo', descuento: '', recibido: '', nota: '' };
 
 export default function App() {

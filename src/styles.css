@@ -68,7 +68,7 @@ nav.tabs button.on .ic{transform:translateY(-2px) scale(1.12)}
 nav.tabs button:hover{background:transparent}
 
 /* ---------- vender ---------- */
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--rosa-l);padding:4px;border-radius:14px;margin-bottom:.9rem}
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:4px;background:var(--rosa-l);padding:4px;border-radius:14px;margin-bottom:.9rem}
 .seg button{background:transparent;color:var(--muted);min-height:44px;font-size:.95rem}
 .seg button.on{background:var(--card);color:var(--rosa);box-shadow:var(--shadow)}
 .grid{display:grid;grid-template-columns:1fr;gap:.7rem}
